@@ -9,7 +9,6 @@ POSTS = [
     {"id": 2, "title": "Second post", "content": "This is the second post."},
 ]
 
-
 @app.route('/api/posts', methods=['GET'])
 def get_posts():
     return jsonify(POSTS)
