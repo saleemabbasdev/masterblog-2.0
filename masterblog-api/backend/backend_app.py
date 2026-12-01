@@ -22,9 +22,11 @@ POSTS = [
     {"id": 2, "title": "Second post", "content": "This is the second post."},
 ]
 
+
 # Methods/Endpoints for CRUD Operations
 @app.route('/api/posts', methods=['GET'])
 def get_posts():
+    """Return all posts, optionally sorted by title or content."""
     sort_field = request.args.get("sort")
     direction = request.args.get("direction")
 
@@ -46,8 +48,10 @@ def get_posts():
     )
     return jsonify(sorted_posts)
 
+
 @app.route('/api/posts', methods=['POST'])
 def add_post():
+    """Create a new post from the JSON body (title and content)."""
     data = request.get_json(silent=True) or {}
 
     missing = [field for field in ("title", "content") if not data.get(field)]
@@ -60,8 +64,10 @@ def add_post():
 
     return jsonify(new_post), 201
 
+
 @app.route('/api/posts/<int:post_id>', methods=['DELETE'])
 def delete_post(post_id):
+    """Delete the post with the given ID."""
     for post in POSTS:
         if post["id"] == post_id:
             POSTS.remove(post)
@@ -69,8 +75,10 @@ def delete_post(post_id):
 
     return jsonify({"error": f"Post with id {post_id} was not found."}), 404
 
+
 @app.route('/api/posts/<int:post_id>', methods=['PUT'])
 def update_post(post_id):
+    """Update the title and/or content of the post with the given ID."""
     data = request.get_json(silent=True) or {}
 
     for post in POSTS:
@@ -84,6 +92,7 @@ def update_post(post_id):
 
 @app.route('/api/posts/search', methods=['GET'])
 def search_posts():
+    """Search posts by title and/or content (case-insensitive)."""
     title_query = request.args.get("title", "").lower()
     content_query = request.args.get("content", "").lower()
 
@@ -96,6 +105,7 @@ def search_posts():
         or (content_query and content_query in post["content"].lower())
     ]
     return jsonify(results)
+
 
 # Main
 if __name__ == '__main__':
